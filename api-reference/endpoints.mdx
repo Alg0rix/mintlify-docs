@@ -1,0 +1,455 @@
+---
+title: "API Endpoints"
+description: "Complete reference for all Nano Studio API endpoints"
+---
+
+# 🚀 API Endpoints
+
+Complete reference for all available Nano Studio API endpoints.
+
+## Base URL
+
+```
+https://nanostudio.cloud/api
+```
+
+## Authentication
+
+All endpoints require authentication. See [Authentication](/api-reference/authentication) for details.
+
+## Image Generation Endpoints
+
+### POST /api/generate
+
+Transform images using AI templates across all categories.
+
+**Request Body:**
+```json
+{
+  "image": "base64_encoded_image_data",
+  "template": "Joyful Laugh",
+  "templateType": "expressions",
+  "useCustomPrompt": false,
+  "customPrompt": ""
+}
+```
+
+**Parameters:**
+- `image` (string, required) - Base64 encoded image data
+- `template` (string, required) - Template name from available templates
+- `templateType` (string, required) - Template category
+- `useCustomPrompt` (boolean, optional) - Use custom prompt instead of template
+- `customPrompt` (string, optional) - Custom prompt for AI generation
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "gen_123456789",
+    "url": "https://cdn.nanostudio.app/results/gen_123456789.jpg",
+    "templateUsed": "Joyful Laugh",
+    "processingTime": 8.5,
+    "createdAt": "2024-01-15T10:30:00Z"
+  },
+  "usage": {
+    "remainingCredits": 492,
+    "resetDate": "2024-02-01T00:00:00Z"
+  }
+}
+```
+
+### POST /api/virtual-tryon
+
+Apply clothing and fashion items to person images.
+
+**Request Body:**
+```json
+{
+  "personImage": "base64_encoded_person_image",
+  "clothingImage": "base64_encoded_clothing_image",
+  "settings": {
+    "poseStyle": "standing",
+    "lightingStyle": "studio",
+    "fitPreference": "regular",
+    "backgroundStyle": "plain",
+    "bodyTypePreservation": "moderate",
+    "faceVisibility": "full",
+    "realismLevel": "photorealistic"
+  }
+}
+```
+
+**Settings Parameters:**
+- `poseStyle` (string) - standing, sitting, walking, casual, formal, dynamic
+- `lightingStyle` (string) - natural, studio, outdoor, dramatic, soft
+- `fitPreference` (string) - fitted, regular, relaxed, oversized, custom
+- `backgroundStyle` (string) - plain, gradient, studio, outdoor, lifestyle
+- `bodyTypePreservation` (string) - none, slight, moderate, high
+- `faceVisibility` (string) - full, partial, avoid-face
+- `realismLevel` (string) - natural, enhanced, artistic, photorealistic
+
+### POST /api/product-generate
+
+Generate professional product photos with AI backgrounds and styling.
+
+**Request Body:**
+```json
+{
+  "productImage": "base64_encoded_product_image",
+  "controls": {
+    "productType": "clothing",
+    "stylePreset": "luxury",
+    "mood": "elegant",
+    "brandPersonality": "premium",
+    "occasion": "everyday",
+    "marketplace": "amazon",
+    "background": "white",
+    "bgColor": "#FFFFFF",
+    "orientation": "square",
+    "width": 1024,
+    "height": 1024,
+    "shadow": "soft",
+    "shadowStrength": 0.3,
+    "format": "jpg",
+    "quality": 90
+  }
+}
+```
+
+**Control Parameters:**
+- `productType` (string) - clothing, electronics, jewelry, home-decor, beauty, sports, toys, books, food, other
+- `stylePreset` (string) - minimalist, luxury, vintage, modern, rustic, industrial, bohemian, scandinavian, custom
+- `mood` (string) - professional, warm, energetic, calm, playful, elegant, bold, cozy
+- `brandPersonality` (string) - premium, friendly, innovative, trustworthy, creative, sustainable, fun, sophisticated
+- `marketplace` (string) - amazon, shopify, etsy, ebay, walmart, custom
+
+### POST /api/model-generate
+
+Generate AI models and avatars with specific characteristics.
+
+**Request Body:**
+```json
+{
+  "prompt": "A 30-year-old business professional, confident smile, wearing navy suit",
+  "controls": {
+    "gender": "female",
+    "ageGroup": "adult",
+    "ethnicity": "diverse",
+    "skinTone": "medium",
+    "size": "medium",
+    "hair": {
+      "length": "shoulder",
+      "style": "professional",
+      "color": "brown",
+      "facialHair": "none"
+    },
+    "pose": "standing",
+    "cameraAngle": "eye-level",
+    "background": "office",
+    "lighting": "soft",
+    "style": "professional"
+  }
+}
+```
+
+## OCR Endpoints
+
+### POST /api/ocr
+
+Extract text from images with multi-language support.
+
+**Request Body:**
+```json
+{
+  "image": "base64_encoded_image_data",
+  "language": "auto",
+  "outputFormat": "text"
+}
+```
+
+**Parameters:**
+- `image` (string, required) - Base64 encoded image data
+- `language` (string, optional) - Language code (auto, en, es, fr, de, it, pt, nl, zh, ja, ko, ar, ru, hi, he, th, vi)
+- `outputFormat` (string, optional) - text, json, csv
+
+**Response (Text Format):**
+```json
+{
+  "success": true,
+  "data": {
+    "text": "Extracted text content from the image",
+    "confidence": 0.95,
+    "processingTime": 2.3
+  },
+  "usage": {
+    "remainingCredits": 48,
+    "resetDate": "2024-02-01T00:00:00Z"
+  }
+}
+```
+
+**Response (JSON Format):**
+```json
+{
+  "success": true,
+  "data": {
+    "regions": [
+      {
+        "text": "Sample text",
+        "confidence": 0.95,
+        "boundingBox": {
+          "x": 100,
+          "y": 50,
+          "width": 200,
+          "height": 30
+        },
+        "language": "en"
+      }
+    ],
+    "totalConfidence": 0.95,
+    "processingTime": 2.3
+  }
+}
+```
+
+### GET /api/ocr-health
+
+Check OCR service availability and status.
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": {
+    "status": "healthy",
+    "version": "1.0.0",
+    "supportedLanguages": ["en", "es", "fr", "de", "it", "pt", "nl", "zh", "ja", "ko"],
+    "uptime": 99.9
+  }
+}
+```
+
+## User Management Endpoints
+
+### GET /api/user/profile
+
+Get current user profile information.
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "user_123456",
+    "name": "John Doe",
+    "email": "john@example.com",
+    "emailVerified": true,
+    "role": "user",
+    "createdAt": "2024-01-01T00:00:00Z",
+    "lastLogin": "2024-01-15T10:30:00Z"
+  }
+}
+```
+
+### POST /api/projects
+
+Create a new project.
+
+**Request Body:**
+```json
+{
+  "action": "create",
+  "name": "My Project",
+  "description": "Project description",
+  "status": "active",
+  "color": "#3B82F6",
+  "isPublic": false
+}
+```
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "proj_123456",
+    "name": "My Project",
+    "description": "Project description",
+    "status": "active",
+    "color": "#3B82F6",
+    "isPublic": false,
+    "createdAt": "2024-01-15T10:30:00Z"
+  }
+}
+```
+
+### GET /api/projects/list
+
+List user projects.
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": {
+    "projects": [
+      {
+        "id": "proj_123456",
+        "name": "My Project",
+        "description": "Project description",
+        "status": "active",
+        "createdAt": "2024-01-15T10:30:00Z",
+        "generationCount": 5
+      }
+    ],
+    "total": 1
+  }
+}
+```
+
+### POST /api/projects/save-generation
+
+Save a generation to a project.
+
+**Request Body:**
+```json
+{
+  "action": "save",
+  "projectId": "proj_123456",
+  "generationId": "gen_123456789",
+  "template": "Joyful Laugh",
+  "templateType": "expressions",
+  "notes": "My generation notes"
+}
+```
+
+## Subscription Endpoints
+
+### GET /api/subscription
+
+Get current subscription information.
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": {
+    "id": "sub_123456",
+    "status": "active",
+    "plan": {
+      "id": "pro",
+      "name": "Pro Plan",
+      "price": 19.00,
+      "currency": "USD",
+      "transformationsPerMonth": 500
+    },
+    "currentUsage": {
+      "transformationsUsed": 8,
+      "transformationsLimit": 500,
+      "resetDate": "2024-02-01T00:00:00Z"
+    },
+    "nextBillingDate": "2024-02-15T00:00:00Z"
+  }
+}
+```
+
+### GET /api/subscription/check
+
+Check subscription status and limits.
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": {
+    "canTransform": true,
+    "remainingTransformations": 492,
+    "planName": "Pro Plan",
+    "nextResetDate": "2024-02-01T00:00:00Z",
+    "features": ["virtual-tryon", "product-studio", "model-builder"]
+  }
+}
+```
+
+### GET /api/subscription/payments
+
+Get payment history.
+
+**Response:**
+```json
+{
+  "success": true,
+  "data": {
+    "payments": [
+      {
+        "id": "pay_123456",
+        "amount": 19.00,
+        "currency": "USD",
+        "status": "succeeded",
+        "date": "2024-01-15T00:00:00Z",
+        "description": "Pro Plan - Monthly"
+      }
+    ],
+    "total": 1
+  }
+}
+```
+
+## Error Responses
+
+All endpoints return consistent error responses:
+
+```json
+{
+  "success": false,
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "Human-readable error message",
+    "details": "Additional error details (optional)"
+  }
+}
+```
+
+### Common Error Codes
+
+- `UNAUTHORIZED` - Invalid or missing authentication
+- `FORBIDDEN` - Insufficient permissions or plan limits
+- `RATE_LIMIT_EXCEEDED` - Too many requests
+- `INVALID_REQUEST` - Malformed request or invalid parameters
+- `TEMPLATE_NOT_FOUND` - Specified template doesn't exist
+- `IMAGE_PROCESSING_FAILED` - AI processing failed
+- `INSUFFICIENT_CREDITS` - Not enough transformation credits
+- `LANGUAGE_NOT_SUPPORTED` - Unsupported OCR language
+
+## Rate Limits
+
+| Endpoint | Rate Limit | Burst Limit |
+|----------|------------|-------------|
+| /api/generate | 10 req/min | 15 req/min |
+| /api/virtual-tryon | 10 req/min | 15 req/min |
+| /api/product-generate | 10 req/min | 15 req/min |
+| /api/model-generate | 10 req/min | 15 req/min |
+| /api/ocr | 15 req/min | 20 req/min |
+| User/Subscription endpoints | 60 req/min | 100 req/min |
+
+Rate limits are per API key or per authenticated session.
+
+## SDKs and Libraries
+
+### Official SDKs
+
+- **JavaScript/Node.js** - `npm install @nanostudio/sdk`
+- **Python** - `pip install nanostudio-sdk`
+- **cURL** - Use with any language
+
+### Community Libraries
+
+- **React** - React hooks for Nano Studio API
+- **Vue.js** - Vue composition API wrapper
+- **PHP** - PHP client library
+- **Ruby** - Ruby gem for Nano Studio
+
+<Callout type="info">
+  <strong>📚 Need Help?</strong> Check our [authentication guide](/api-reference/authentication) or contact support at support@nanostudio.cloud
+</Callout>

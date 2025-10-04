@@ -1,68 +1,123 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "Nano Studio",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#FACC15",
+    "light": "#FDE047",
+    "dark": "#CA8A04"
   },
   "favicon": "/favicon.svg",
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "User Guide",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Getting Started",
             "pages": [
               "index",
               "quickstart",
-              "development"
+              "account-setup"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Using Nano Studio",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
-            ]
-          },
-          {
-            "group": "Writing content",
-            "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
-            ]
-          },
-          {
-            "group": "AI tools",
-            "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "features/image-upload",
+              "features/virtual-tryon",
+              "features/product-studio",
+              "features/model-builder",
+              "features/ocr-studio"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "AI Templates",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Template Categories",
             "pages": [
-              "api-reference/introduction"
+              "templates/expressions",
+              "templates/art-styles",
+              "templates/age-change",
+              "templates/backgrounds",
+              "templates/effects",
+              "templates/fashion",
+              "templates/hair-styles",
+              "templates/accessories",
+              "templates/seasonal",
+              "templates/professional",
+              "templates/fantasy",
+              "templates/animals",
+              "templates/food",
+              "templates/travel",
+              "templates/sports",
+              "templates/music",
+              "templates/utils",
+              "templates/virtual-tryon"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "API Documentation",
+            "openapi": "api-reference/openapi.json",
+            "pages": [
+              "api-reference/introduction",
+              "api-reference/authentication"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Image Generation",
+            "openapi": "api-reference/openapi.json",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "POST /generate"
+            ]
+          },
+          {
+            "group": "Virtual Try-On",
+            "openapi": "api-reference/openapi.json",
+            "pages": [
+              "POST /virtual-tryon"
+            ]
+          },
+          {
+            "group": "OCR",
+            "openapi": "api-reference/openapi.json",
+            "pages": [
+              "POST /ocr",
+              "GET /ocr-health"
+            ]
+          },
+          {
+            "group": "User Management",
+            "openapi": "api-reference/openapi.json",
+            "pages": [
+              "GET /user/profile"
+            ]
+          },
+          {
+            "group": "Subscription",
+            "openapi": "api-reference/openapi.json",
+            "pages": [
+              "GET /subscription",
+              "GET /subscription/check"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Support",
+        "groups": [
+          {
+            "group": "Help & Resources",
+            "pages": [
+              "support/faq"
             ]
           }
         ]
@@ -71,52 +126,58 @@
     "global": {
       "anchors": [
         {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
+          "anchor": "Live Demo",
+          "href": "https://nanostudio.cloud",
+          "icon": "play"
         },
         {
           "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
+          "href": "https://blog.nanostudio.cloud",
           "icon": "newspaper"
         }
       ]
     }
   },
   "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
+    "light": "/nano-studio-logo.png",
+    "dark": "/nano-studio-logo.png"
+  },
+  "banner": {
+    "type": "warning",
+    "content": "Documentation is currently under development. Some sections may be incomplete or subject to change."
   },
   "navbar": {
     "links": [
       {
+        "label": "Pricing",
+        "href": "https://nanostudio.cloud/pricing"
+      },
+      {
         "label": "Support",
-        "href": "mailto:hi@mintlify.com"
+        "href": "mailto:support@nanostudio.cloud"
       }
     ],
     "primary": {
       "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
+      "label": "Try Nano Studio",
+      "href": "https://nanostudio.cloud"
     }
   },
   "contextual": {
     "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "perplexity",
+      "vscode"
+    ]
   },
   "footer": {
     "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
+      "x": "https://x.com/nanostudio",
+      "github": "https://github.com/nanostudio",
+      "linkedin": "https://linkedin.com/company/nanostudio"
     }
   }
 }

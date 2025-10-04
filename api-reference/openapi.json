@@ -1,16 +1,23 @@
 {
-  "openapi": "3.1.0",
+  "openapi": "3.0.3",
   "info": {
-    "title": "OpenAPI Plant Store",
-    "description": "A sample API that uses a plant store as an example to demonstrate features in the OpenAPI specification",
-    "license": {
-      "name": "MIT"
+    "title": "Nano Studio API",
+    "description": "Comprehensive API for AI-powered image transformation, OCR, virtual try-on, and content generation",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Nano Studio Support",
+      "email": "support@nanostudio.cloud",
+      "url": "https://nanostudio.cloud"
     },
-    "version": "1.0.0"
+    "license": {
+      "name": "MIT",
+      "url": "https://nanostudio.cloud/license"
+    }
   },
   "servers": [
     {
-      "url": "http://sandbox.mintlify.com"
+      "url": "https://nanostudio.cloud/api",
+      "description": "Production server"
     }
   ],
   "security": [
@@ -19,76 +26,327 @@
     }
   ],
   "paths": {
-    "/plants": {
-      "get": {
-        "description": "Returns all plants from the system that the user has access to",
-        "parameters": [
-          {
-            "name": "limit",
-            "in": "query",
-            "description": "The maximum number of results to return",
-            "schema": {
-              "type": "integer",
-              "format": "int32"
+    "/generate": {
+      "post": {
+        "tags": ["Image Generation"],
+        "summary": "Transform image using AI template",
+        "description": "Transform an image using AI templates across all available categories",
+        "operationId": "generateImage",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["image", "template", "templateType"],
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "description": "Base64 encoded image data"
+                  },
+                  "template": {
+                    "type": "string",
+                    "description": "Template name from available templates"
+                  },
+                  "templateType": {
+                    "type": "string",
+                    "enum": ["expressions", "art-styles", "age-change", "backgrounds", "effects", "fashion", "hair-styles", "accessories", "seasonal", "professional", "fantasy", "animals", "food", "travel", "sports", "music", "utils", "virtual-tryon"],
+                    "description": "Template category"
+                  },
+                  "useCustomPrompt": {
+                    "type": "boolean",
+                    "description": "Use custom prompt instead of template"
+                  },
+                  "customPrompt": {
+                    "type": "string",
+                    "description": "Custom prompt for AI generation"
+                  }
+                }
+              }
             }
           }
-        ],
+        },
         "responses": {
           "200": {
-            "description": "Plant response",
+            "description": "Image transformed successfully",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/Plant"
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "url": {
+                          "type": "string"
+                        },
+                        "templateUsed": {
+                          "type": "string"
+                        },
+                        "processingTime": {
+                          "type": "number"
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    },
+                    "usage": {
+                      "type": "object",
+                      "properties": {
+                        "remainingCredits": {
+                          "type": "integer"
+                        },
+                        "resetDate": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
                   }
                 }
               }
             }
           },
           "400": {
-            "description": "Unexpected error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitExceeded"
+          }
+        }
+      }
+    },
+    "/virtual-tryon": {
+      "post": {
+        "tags": ["Virtual Try-On"],
+        "summary": "Apply clothing to person image",
+        "description": "Apply clothing and fashion items to person images using AI",
+        "operationId": "virtualTryOn",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["personImage", "clothingImage"],
+                "properties": {
+                  "personImage": {
+                    "type": "string",
+                    "description": "Base64 encoded person image"
+                  },
+                  "clothingImage": {
+                    "type": "string",
+                    "description": "Base64 encoded clothing image"
+                  },
+                  "settings": {
+                    "type": "object",
+                    "properties": {
+                      "poseStyle": {
+                        "type": "string",
+                        "enum": ["standing", "sitting", "walking", "casual", "formal", "dynamic"],
+                        "description": "Pose style for the model"
+                      },
+                      "lightingStyle": {
+                        "type": "string",
+                        "enum": ["natural", "studio", "outdoor", "dramatic", "soft"],
+                        "description": "Lighting style"
+                      },
+                      "fitPreference": {
+                        "type": "string",
+                        "enum": ["fitted", "regular", "relaxed", "oversized", "custom"],
+                        "description": "Clothing fit preference"
+                      },
+                      "backgroundStyle": {
+                        "type": "string",
+                        "enum": ["plain", "gradient", "studio", "outdoor", "lifestyle"],
+                        "description": "Background style"
+                      },
+                      "realismLevel": {
+                        "type": "string",
+                        "enum": ["natural", "enhanced", "artistic", "photorealistic"],
+                        "description": "Realism level"
+                      }
+                    }
+                  }
                 }
               }
             }
           }
-        }
-      },
-      "post": {
-        "description": "Creates a new plant in the store",
-        "requestBody": {
-          "description": "Plant to add to the store",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NewPlant"
-              }
-            }
-          },
-          "required": true
         },
         "responses": {
           "200": {
-            "description": "plant response",
+            "description": "Virtual try-on completed successfully",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Plant"
+                  "allOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "success": {
+                          "type": "boolean"
+                        },
+                        "data": {
+                          "type": "object",
+                          "properties": {
+                            "resultUrl": {
+                              "type": "string"
+                            },
+                            "settings": {
+                              "type": "object"
+                            },
+                            "processingTime": {
+                              "type": "number"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  ]
                 }
               }
             }
           },
           "400": {
-            "description": "unexpected error",
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitExceeded"
+          }
+        }
+      }
+    },
+    "/ocr": {
+      "post": {
+        "tags": ["OCR"],
+        "summary": "Extract text from image",
+        "description": "Extract text from images with multi-language support",
+        "operationId": "extractText",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["image"],
+                "properties": {
+                  "image": {
+                    "type": "string",
+                    "description": "Base64 encoded image data"
+                  },
+                  "language": {
+                    "type": "string",
+                    "default": "auto",
+                    "description": "Language code for text recognition"
+                  },
+                  "outputFormat": {
+                    "type": "string",
+                    "enum": ["text", "json", "csv"],
+                    "default": "text",
+                    "description": "Output format for extracted text"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Text extracted successfully",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "text": {
+                          "type": "string",
+                          "description": "Extracted text content"
+                        },
+                        "confidence": {
+                          "type": "number",
+                          "description": "Confidence score"
+                        },
+                        "processingTime": {
+                          "type": "number",
+                          "description": "Processing time in seconds"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/RateLimitExceeded"
+          }
+        }
+      }
+    },
+    "/ocr-health": {
+      "get": {
+        "tags": ["OCR"],
+        "summary": "Check OCR service health",
+        "description": "Check OCR service availability and status",
+        "operationId": "ocrHealthCheck",
+        "responses": {
+          "200": {
+            "description": "OCR service is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string"
+                        },
+                        "version": {
+                          "type": "string"
+                        },
+                        "supportedLanguages": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "uptime": {
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -96,122 +354,301 @@
         }
       }
     },
-    "/plants/{id}": {
-      "delete": {
-        "description": "Deletes a single plant based on the ID supplied",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "description": "ID of plant to delete",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int64"
-            }
-          }
-        ],
+    "/user/profile": {
+      "get": {
+        "tags": ["User Management"],
+        "summary": "Get user profile",
+        "description": "Get current user profile information",
+        "operationId": "getUserProfile",
         "responses": {
-          "204": {
-            "description": "Plant deleted",
-            "content": {}
-          },
-          "400": {
-            "description": "unexpected error",
+          "200": {
+            "description": "User profile retrieved successfully",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "emailVerified": {
+                          "type": "boolean"
+                        },
+                        "role": {
+                          "type": "string"
+                        },
+                        "createdAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        },
+                        "lastLogin": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           }
         }
       }
-    }
-  },
-  "webhooks": {
-    "/plant/webhook": {
-      "post": {
-        "description": "Information about a new plant added to the store",
-        "requestBody": {
-          "description": "Plant added to the store",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/NewPlant"
-              }
-            }
-          }
-        },
+    },
+    "/subscription": {
+      "get": {
+        "tags": ["Subscription"],
+        "summary": "Get subscription information",
+        "description": "Get current subscription information and usage",
+        "operationId": "getSubscription",
         "responses": {
           "200": {
-            "description": "Return a 200 status to indicate that the data was received successfully"
+            "description": "Subscription information retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "plan": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "price": {
+                              "type": "number"
+                            },
+                            "currency": {
+                              "type": "string"
+                            },
+                            "transformationsPerMonth": {
+                              "type": "integer"
+                            }
+                          }
+                        },
+                        "currentUsage": {
+                          "type": "object",
+                          "properties": {
+                            "transformationsUsed": {
+                              "type": "integer"
+                            },
+                            "transformationsLimit": {
+                              "type": "integer"
+                            },
+                            "resetDate": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/subscription/check": {
+      "get": {
+        "tags": ["Subscription"],
+        "summary": "Check subscription status",
+        "description": "Check if user can make transformations and remaining credits",
+        "operationId": "checkSubscriptionStatus",
+        "responses": {
+          "200": {
+            "description": "Subscription status retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "canTransform": {
+                          "type": "boolean"
+                        },
+                        "remainingTransformations": {
+                          "type": "integer"
+                        },
+                        "planName": {
+                          "type": "string"
+                        },
+                        "nextResetDate": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
           }
         }
       }
     }
   },
   "components": {
-    "schemas": {
-      "Plant": {
-        "required": [
-          "name"
-        ],
-        "type": "object",
-        "properties": {
-          "name": {
-            "description": "The name of the plant",
-            "type": "string"
-          },
-          "tag": {
-            "description": "Tag to specify the type",
-            "type": "string"
-          }
-        }
-      },
-      "NewPlant": {
-        "allOf": [
-          {
-            "$ref": "#/components/schemas/Plant"
-          },
-          {
-            "required": [
-              "id"
-            ],
-            "type": "object",
-            "properties": {
-              "id": {
-                "description": "Identification number of the plant",
-                "type": "integer",
-                "format": "int64"
-              }
-            }
-          }
-        ]
-      },
-      "Error": {
-        "required": [
-          "error",
-          "message"
-        ],
-        "type": "object",
-        "properties": {
-          "error": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "message": {
-            "type": "string"
-          }
-        }
-      }
-    },
     "securitySchemes": {
       "bearerAuth": {
         "type": "http",
-        "scheme": "bearer"
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Bad request",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "error": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "INVALID_REQUEST"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Invalid request parameters"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Unauthorized",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "error": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "UNAUTHORIZED"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Invalid or missing API key"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "RateLimitExceeded": {
+        "description": "Rate limit exceeded",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "success": {
+                  "type": "boolean",
+                  "example": false
+                },
+                "error": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "example": "RATE_LIMIT_EXCEEDED"
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Too many requests. Please try again later."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     }
-  }
+  },
+  "tags": [
+    {
+      "name": "Image Generation",
+      "description": "AI-powered image transformation and generation"
+    },
+    {
+      "name": "Virtual Try-On",
+      "description": "Virtual clothing try-on capabilities"
+    },
+    {
+      "name": "OCR",
+      "description": "Optical Character Recognition for text extraction"
+    },
+    {
+      "name": "User Management",
+      "description": "User profile and account management"
+    },
+    {
+      "name": "Subscription",
+      "description": "Subscription and billing management"
+    }
+  ]
 }
